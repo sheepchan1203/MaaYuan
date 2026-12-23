@@ -366,7 +366,8 @@ class ChonglouTests(unittest.TestCase):
                 with self.subTest(lang=lang, node=name):
                     route = farming[name]["next"]
                     original = nodes[name]["next"]
-                    self.assertCountEqual(route, original)
+                    self.assertEqual(route[0], "[JumpBack]重楼升级-识别方案")
+                    self.assertCountEqual(route[1:], original)
                     self.assertEqual([n for n in route if n in tiles],
                                      [n for n in tiles if n in original])
 
@@ -379,6 +380,27 @@ class ChonglouTests(unittest.TestCase):
         self.assertEqual(final["action"]["type"], "DoNothing")
         self.assertEqual(final["next"][0], "重楼事件-左上角重开")
         self.assertNotIn("重楼事件-开始战斗", final["next"])
+
+    def test_upgrade_plan_resume(self):
+        opts = json.loads((ROOT / "assets/interface.json").read_bytes())["option"]
+        cases = opts["重楼-路径优先级"]["cases"]
+        farming = next(c for c in cases if c["name"] == "刷击杀")["pipeline_override"]
+        detect = "重楼升级-识别方案"
+        self.assertTrue(farming[detect]["enabled"])
+        for lang in ("base", "zh_tw"):
+            folder = ROOT / "assets/resource" / lang / "pipeline/sp/chonglou"
+            nodes = {}
+            for path in folder.glob("*.json"):
+                nodes.update(json.loads(path.read_bytes()))
+            with self.subTest(lang=lang):
+                self.assertFalse(nodes[detect]["enabled"])
+                for name in ("重楼刷取", "著录-确认选择", "重楼事件-奇遇-获得奖励"):
+                    self.assertEqual(nodes[name]["next"][0], "[JumpBack]" + detect)
+                # 接管时左卡可能已经高亮。先检查能否直接确认，避免重复点选。
+                self.assertEqual(nodes[detect]["next"], ["重楼升级-确认选择", "重楼升级-选择左侧"])
+                self.assertEqual(nodes["重楼升级-选择左侧"]["next"], ["重楼升级-确认选择"])
+                self.assertNotIn("重楼升级-重试左侧", nodes["重楼升级-重试左侧"]["on_error"])
+                self.assertEqual(nodes["重楼升级-确认选择"]["next"], [])
 
     def test_settings(self):
         opts = json.loads((ROOT/"assets/interface.json").read_bytes())["option"]

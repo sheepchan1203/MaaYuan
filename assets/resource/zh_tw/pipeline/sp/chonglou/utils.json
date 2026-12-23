@@ -342,6 +342,7 @@
     "timeout": 300000,
     "focus": "重楼事件-获得奖励",
     "next": [
+      "[JumpBack]重楼升级-识别方案",
       "[JumpBack]重楼事件-空白处关闭",
       "重楼事件-奇遇战斗",
       "重楼事件-选择著录",
@@ -436,6 +437,119 @@
       }
     },
     "post_delay": 470
+  },
+  "重楼升级-识别方案": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": ["升級方案", "升级方案"],
+        "roi": [188, 119, 345, 143]
+      }
+    },
+    "action": {
+      "type": "DoNothing",
+      "param": {}
+    },
+    "post_delay": 250,
+    "timeout": 4000,
+    "next": ["重楼升级-确认选择", "重楼升级-选择左侧"],
+    "on_error": ["stop"],
+    "enabled": false
+  },
+  "重楼升级-选择左侧": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": ["升級方案", "升级方案"],
+        "roi": [188, 119, 345, 143]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [190, 570, 56, 84]
+      }
+    },
+    "pre_delay": 250,
+    "post_delay": 700,
+    "timeout": 4500,
+    "focus": "重楼-选择升级方案（左侧）",
+    "next": ["重楼升级-确认选择"],
+    "on_error": ["重楼升级-确认选择", "重楼升级-重试左侧", "stop"]
+  },
+  "重楼升级-确认选择": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": {
+              "type": "OCR",
+              "param": {
+                "expected": ["升級方案", "升级方案"],
+                "roi": [188, 119, 345, 143]
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [96, 430, 48, 390],
+                "method": 40,
+                "lower": [0, 55, 145],
+                "upper": [20, 255, 255],
+                "count": 550
+              }
+            }
+          },
+          {
+            "recognition": {
+              "type": "ColorMatch",
+              "param": {
+                "roi": [250, 1054, 222, 79],
+                "method": 40,
+                "lower": [0, 55, 145],
+                "upper": [20, 255, 255],
+                "count": 500
+              }
+            }
+          }
+        ],
+        "box_index": 0
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [324, 1087, 72, 17]
+      }
+    },
+    "pre_delay": 250,
+    "post_delay": 1450,
+    "focus": "重楼-确认左侧升级方案",
+    "next": []
+  },
+  "重楼升级-重试左侧": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "expected": ["升級方案", "升级方案"],
+        "roi": [188, 119, 345, 143]
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [190, 570, 56, 84]
+      }
+    },
+    "pre_delay": 250,
+    "post_delay": 700,
+    "timeout": 4500,
+    "focus": "重楼-重试左侧升级方案",
+    "next": ["重楼升级-确认选择"],
+    "on_error": ["重楼升级-确认选择", "stop"]
   },
   "重楼事件-选择祝福/升级": {
     "recognition": {
