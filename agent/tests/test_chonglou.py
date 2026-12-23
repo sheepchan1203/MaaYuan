@@ -337,12 +337,13 @@ class ChonglouTests(unittest.TestCase):
 
     def test_priority_slots_only_when_checking(self):
         opts = json.loads((ROOT / "assets/interface.json").read_bytes())["option"]
-        agent = opts["重楼-著录与购物模式"]["cases"][1]
-        self.assertEqual(agent["option"], ["重楼Agent-是否检查著录", "重楼Agent-酎金市自动购物",
-                                          "重楼Agent-是否自定义优先著录"])
+        cases = opts["重楼-著录与购物模式"]["cases"]
+        agent = next(c for c in cases if c["name"] == "Agent 版")
+        self.assertEqual(agent["option"], ["重楼Agent-是否检查著录", "重楼Agent-酎金市自动购物"])
         off, on = opts["重楼Agent-是否检查著录"]["cases"]
         self.assertFalse(off.get("option"))
-        self.assertEqual(on["option"], [f"著录优先级{i}" for i in range(1, 5)])
+        self.assertEqual(on["option"], ["重楼Agent-是否自定义优先著录"] +
+                         [f"著录优先级{i}" for i in range(1, 5)])
         for case, target in [(off, "著录-确认选择"), (on, "重楼Agent-选著录")]:
             self.assertEqual(case["pipeline_override"]["重楼事件-选择著录"]["next"][0], target)
         nodes = json.loads((ROOT / "assets/resource/base/pipeline/sp/chonglou/agent.json").read_bytes())
@@ -405,8 +406,9 @@ class ChonglouTests(unittest.TestCase):
     def test_settings(self):
         opts = json.loads((ROOT/"assets/interface.json").read_bytes())["option"]
         mode = opts["重楼-著录与购物模式"]
-        self.assertEqual(mode["default_case"], "无 Agent 版")
-        self.assertEqual(mode["cases"][0]["pipeline_override"], {})
+        self.assertEqual(mode["default_case"], "Agent 版")
+        manual = next(c for c in mode["cases"] if c["name"] == "无 Agent 版")
+        self.assertEqual(manual["pipeline_override"], {})
         self.assertEqual(len(opts["重楼Agent-购物顺序"]["cases"]), 6)
         self.assertFalse(opts["重楼Agent-酎金市自动购物"]["cases"][0]["pipeline_override"][cl.SHOP]["enabled"])
         for i in range(1,5):
