@@ -352,6 +352,34 @@ class ChonglouTests(unittest.TestCase):
             self.assertEqual(cl.priority(config), cl.TAGS)
             self.assertEqual(config["colors"], color["name"].replace("→", ""))
 
+    def test_kill_farming_routes(self):
+        opts = json.loads((ROOT / "assets/interface.json").read_bytes())["option"]
+        cases = opts["重楼-路径优先级"]["cases"]
+        farming = next(c for c in cases if c["name"] == "刷击杀")["pipeline_override"]
+        priority = ["战斗", "精英战斗", "占验", "奖励", "迷雾", "酎金市", "生祭灯",
+                    "助祭台", "传音壁", "传音壁2", "照影壁", "天通幻境"]
+        tiles = ["重楼事件-" + name for name in priority]
+        for lang in ("base", "zh_tw"):
+            path = ROOT / "assets/resource" / lang / "pipeline/sp/chonglou/chonglou.json"
+            nodes = json.loads(path.read_bytes())
+            for name in ("重楼事件-下一步", "重楼事件-中途进入"):
+                with self.subTest(lang=lang, node=name):
+                    route = farming[name]["next"]
+                    original = nodes[name]["next"]
+                    self.assertCountEqual(route, original)
+                    self.assertEqual([n for n in route if n in tiles],
+                                     [n for n in tiles if n in original])
+
+    def test_skip_final_reuses_restart(self):
+        opts = json.loads((ROOT / "assets/interface.json").read_bytes())["option"]
+        cases = opts["重楼-最终挑战行为"]["cases"]
+        skip = next(c for c in cases if c["name"] == "退出并继续循环")["pipeline_override"]
+        self.assertEqual(list(skip), ["重楼事件-最终挑战"])
+        final = skip["重楼事件-最终挑战"]
+        self.assertEqual(final["action"]["type"], "DoNothing")
+        self.assertEqual(final["next"][0], "重楼事件-左上角重开")
+        self.assertNotIn("重楼事件-开始战斗", final["next"])
+
     def test_settings(self):
         opts = json.loads((ROOT/"assets/interface.json").read_bytes())["option"]
         mode = opts["重楼-著录与购物模式"]
